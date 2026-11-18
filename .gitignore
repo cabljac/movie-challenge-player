@@ -17,6 +17,9 @@ expo-env.d.ts
 *.ipa
 *.orig.*
 *.jks
+*.keystore
+signing.properties
+*.mp4
 *.p8
 *.p12
 *.key
