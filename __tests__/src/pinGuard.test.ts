@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
+  FAIL_DECAY_MS,
   LOCK_MS,
   MAX_TRIES,
   checkPin,
@@ -94,12 +95,82 @@ describe('checkPin', () => {
   });
 });
 
+describe('fail count decay', () => {
+  test('a count exactly FAIL_DECAY_MS old still counts', () => {
+    failTimes(MAX_TRIES - 1);
+    expect(checkPin('0000', PINS, T0 + FAIL_DECAY_MS).kind).toBe('locked');
+  });
+
+  test('a count older than FAIL_DECAY_MS is forgotten', () => {
+    failTimes(MAX_TRIES - 1);
+    expect(checkPin('0000', PINS, T0 + FAIL_DECAY_MS + 1)).toEqual({ kind: 'wrong' });
+  });
+
+  test('each fail refreshes the decay window', () => {
+    failTimes(MAX_TRIES - 2);
+    checkPin('0000', PINS, T0 + FAIL_DECAY_MS);
+    expect(checkPin('0000', PINS, T0 + 2 * FAIL_DECAY_MS).kind).toBe('locked');
+  });
+
+  test('a stored stale count is dropped on load', async () => {
+    failTimes(MAX_TRIES - 1);
+    await flush();
+    resetPinGuardForTests();
+    await loadPinLock(T0 + FAIL_DECAY_MS + 1);
+    expect(checkPin('0000', PINS, T0 + FAIL_DECAY_MS + 1)).toEqual({ kind: 'wrong' });
+  });
+
+  test('a stored {fails, lockedUntil} without lastFailAt counts as 0 fails', async () => {
+    await AsyncStorage.setItem(LOCK_KEY, JSON.stringify({ fails: 4, lockedUntil: 0 }));
+    await loadPinLock(T0);
+    expect(checkPin('0000', PINS, T0)).toEqual({ kind: 'wrong' });
+  });
+
+  test('a stored {fails, lockedUntil} without lastFailAt still keeps the lockout', async () => {
+    await AsyncStorage.setItem(LOCK_KEY, JSON.stringify({ fails: 4, lockedUntil: T0 + 30_000 }));
+    await loadPinLock(T0);
+    expect(checkPin('1234', PINS, T0).kind).toBe('locked');
+  });
+});
+
+describe('loadPinLock racing with attempts', () => {
+  test('keeps an attempt made before the load resolved', async () => {
+    checkPin('0000', PINS, T0);
+    await flush();
+    await AsyncStorage.setItem(
+      LOCK_KEY,
+      JSON.stringify({ fails: 2, lockedUntil: 0, lastFailAt: T0 - 1000 }),
+    );
+    await loadPinLock(T0);
+    failTimes(MAX_TRIES - 3);
+    expect(checkPin('0000', PINS, T0).kind).toBe('locked');
+  });
+
+  test('does not lower a larger in-memory count', async () => {
+    failTimes(3);
+    await AsyncStorage.setItem(
+      LOCK_KEY,
+      JSON.stringify({ fails: 1, lockedUntil: 0, lastFailAt: T0 - 1000 }),
+    );
+    await loadPinLock(T0);
+    failTimes(MAX_TRIES - 4);
+    expect(checkPin('0000', PINS, T0).kind).toBe('locked');
+  });
+
+  test('keeps the larger lockedUntil', async () => {
+    failTimes(MAX_TRIES);
+    await AsyncStorage.setItem(LOCK_KEY, JSON.stringify({ fails: 0, lockedUntil: T0 + 10_000 }));
+    await loadPinLock(T0);
+    expect(checkPin('1234', PINS, T0)).toMatchObject({ kind: 'locked', seconds: 60 });
+  });
+});
+
 describe('persistence', () => {
   test('fail count survives a restart', async () => {
     failTimes(MAX_TRIES - 1);
     await flush();
     resetPinGuardForTests();
-    await loadPinLock();
+    await loadPinLock(T0);
     expect(checkPin('0000', PINS, T0).kind).toBe('locked');
   });
 
@@ -107,7 +178,7 @@ describe('persistence', () => {
     failTimes(MAX_TRIES);
     await flush();
     resetPinGuardForTests();
-    await loadPinLock();
+    await loadPinLock(T0);
     expect(checkPin('1234', PINS, T0 + 5_000)).toEqual({
       kind: 'locked',
       justLocked: false,
@@ -120,14 +191,14 @@ describe('persistence', () => {
     checkPin('1234', PINS, T0);
     await flush();
     resetPinGuardForTests();
-    await loadPinLock();
+    await loadPinLock(T0);
     failTimes(MAX_TRIES - 1);
     expect(checkPin('0000', PINS, T0).kind).toBe('locked');
   });
 
   test('loads the old format (lockedUntil as a bare number string)', async () => {
     await AsyncStorage.setItem(LOCK_KEY, String(T0 + 30_000));
-    await loadPinLock();
+    await loadPinLock(T0);
     expect(checkPin('1234', PINS, T0)).toEqual({
       kind: 'locked',
       justLocked: false,
@@ -137,14 +208,14 @@ describe('persistence', () => {
 
   test('ignores garbage in storage', async () => {
     await AsyncStorage.setItem(LOCK_KEY, '{nope');
-    await loadPinLock();
+    await loadPinLock(T0);
     expect(checkPin('1234', PINS, T0)).toEqual({ kind: 'ok' });
   });
 
   test('tolerates storage failures', async () => {
     const get = jest.spyOn(AsyncStorage, 'getItem').mockRejectedValue(new Error('x'));
     const set = jest.spyOn(AsyncStorage, 'setItem').mockRejectedValue(new Error('x'));
-    await expect(loadPinLock()).resolves.toBeUndefined();
+    await expect(loadPinLock(T0)).resolves.toBeUndefined();
     expect(checkPin('0000', PINS, T0)).toEqual({ kind: 'wrong' });
     await flush();
     get.mockRestore();

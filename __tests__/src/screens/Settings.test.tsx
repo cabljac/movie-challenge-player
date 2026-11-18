@@ -111,6 +111,37 @@ describe('immediate saves keep only valid draft fields', () => {
   });
 });
 
+describe('immediate saves fall back to the last saved config', () => {
+  const deleteAllGroups = async () => {
+    for (const id of ['g1', 'g2', 'g3']) {
+      await press(`group-${id}-delete`);
+      await act(async () => lastAlertButton('Remove').onPress?.());
+    }
+  };
+
+  test('deleting every age group then removing the logo keeps the saved groups', async () => {
+    await renderSettings({ ...readyConfig, logo: file('logo.png') });
+    await deleteAllGroups();
+    await press('settings-logo-remove');
+    expect(lastSaved().groups).toEqual(readyConfig.groups);
+  });
+
+  test('each immediate save falls back to the config saved before it', async () => {
+    const start = { ...readyConfig, logo: file('logo.png') };
+    const { rerender } = await renderSettings(start);
+    await type('Button colour', '#12');
+    await press('settings-logo-remove');
+    expect(lastSaved().accent).toBe(DEFAULT_CONFIG.accent);
+
+    const saved = { ...lastSaved(), accent: '#abcdef' };
+    await rerender(<Settings config={saved} onSave={onSave} onClose={onClose} />);
+    await type('Button colour', '#zz');
+    await press('video-uncensored-delete');
+    await act(async () => lastAlertButton('Remove').onPress?.());
+    expect(lastSaved().accent).toBe('#abcdef');
+  });
+});
+
 describe('deleting an age group', () => {
   test('asks for confirmation before removing', async () => {
     await renderSettings();
