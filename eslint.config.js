@@ -10,5 +10,5 @@ module.exports = defineConfig([
     languageOptions: { parserOptions: { projectService: true } },
     rules: { '@typescript-eslint/no-floating-promises': 'error' },
   },
-  { ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*', 'coverage/*'] },
+  { ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*', 'coverage/*', '.claude/*'] },
 ]);

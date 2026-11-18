@@ -43,6 +43,9 @@
     ],
     "setupFilesAfterEnv": [
       "./jest.setup-after-env.ts"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/.claude/"
     ]
   }
 }

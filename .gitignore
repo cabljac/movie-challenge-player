@@ -43,3 +43,6 @@ pnpm-debug.log*
 coverage/
 .kotlin/
 *.pem
+
+# agent worktrees
+.claude/worktrees/
