@@ -12,6 +12,12 @@ appId: com.google.android.documentsui
       visible: Open from
     commands:
       - pressKey: back
+# Grid view on a tablet can push the file name below the screen.
+- runFlow:
+    when:
+      visible: List view
+    commands:
+      - tapOn: List view
 - extendedWaitUntil:
     visible: mcp-test-clip\.mp4
     timeout: 10000
