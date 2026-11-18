@@ -15,10 +15,27 @@ export type PinResult =
 // Shared by every PIN prompt so closing and reopening doesn't reset the count.
 const state = { fails: 0, lockedUntil: 0 };
 
-/** Restore a lockout saved by an earlier run. */
+function persist(): void {
+  AsyncStorage.setItem(LOCK_KEY, JSON.stringify(state)).catch(() => {});
+}
+
+function count(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/** Restore the fail count and lockout saved by an earlier run. Also reads the old bare-number format. */
 export async function loadPinLock(): Promise<void> {
   try {
-    state.lockedUntil = Number(await AsyncStorage.getItem(LOCK_KEY)) || 0;
+    const raw = await AsyncStorage.getItem(LOCK_KEY);
+    if (!raw) return;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === 'object' && parsed !== null) {
+      const saved = parsed as Record<string, unknown>;
+      state.fails = count(saved.fails);
+      state.lockedUntil = count(saved.lockedUntil);
+    } else {
+      state.lockedUntil = count(parsed);
+    }
   } catch {}
 }
 
@@ -30,16 +47,20 @@ export function checkPin(entered: string, pins: string[], now = Date.now()): Pin
     return { kind: 'locked', justLocked: false, seconds: wait };
   }
   if (entered && pins.filter(Boolean).includes(entered)) {
-    state.fails = 0;
+    if (state.fails > 0) {
+      state.fails = 0;
+      persist();
+    }
     return { kind: 'ok' };
   }
   state.fails += 1;
   if (state.fails >= MAX_TRIES) {
     state.fails = 0;
     state.lockedUntil = now + LOCK_MS;
-    AsyncStorage.setItem(LOCK_KEY, String(state.lockedUntil)).catch(() => {});
+    persist();
     return { kind: 'locked', justLocked: true, seconds: LOCK_MS / 1000 };
   }
+  persist();
   return { kind: 'wrong' };
 }
 
