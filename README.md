@@ -20,35 +20,64 @@ An offline video player with age-group routing for 3 Minute Movie Challenge outr
 - **Colours:** pick a preset or type hex codes (e.g. `#14213d`) to match the official design assets. Text switches between black and white automatically so it stays readable.
 - **The "Unofficial app · not made or endorsed by We The Free" label always shows** on the start, warning and thank-you screens and can't be turned off. It's hidden only while a film plays.
 
-## Build the APK (on any computer with Node.js 18+)
+## Build the APK (local, no Expo account)
+
+You need macOS or Linux with Node.js 24, pnpm 10, JDK 21 and the Android SDK (`ANDROID_HOME`, default `~/Library/Android/sdk`).
 
 ```bash
-# 1. Create a blank Expo project
-npx create-expo-app@latest wtf-player --template blank
-cd wtf-player
-
-# 2. Install the libraries (expo install picks versions that match your SDK)
-npx expo install expo-video expo-document-picker expo-file-system expo-keep-awake @react-native-async-storage/async-storage
-
-# 3. Copy App.js and eas.json from this zip into the project folder (overwrite App.js)
-
-# 4. In app.json, under "expo", set:
-#      "name": "Movie Challenge Player (Unofficial)",
-#      "orientation": "landscape",
-#      "android": { "package": "org.wethefree.player" }   (any unique id is fine)
-
-# 5. Build in the cloud (free Expo account needed)
-npm install -g eas-cli
-eas login
-eas build -p android --profile preview
+pnpm install
+pnpm setup:signing   # once per computer
+pnpm build:apk
 ```
 
-When the build finishes (about 10–15 minutes), EAS prints a link and a QR code to the `.apk`.
+`pnpm build:apk` runs `expo prebuild --clean` and `./gradlew assembleRelease`. It writes `dist/movie-challenge-player-<version>.apk`. The JavaScript is bundled into the APK, so it runs without a computer or Metro. The script fails if the APK has no JS bundle or is signed with the debug key.
 
-## Install on the Fire tablet
+### Release signing
 
-1. Go to **Settings → Security & Privacy → Apps from Unknown Sources** and allow **Silk Browser** (or Files).
-2. Open the EAS link in Silk on the tablet, download the APK and tap it to install.
+`pnpm setup:signing` creates a keystore and a credentials file outside the repo:
+
+| File                                                  | Contents                                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| `~/.config/movie-challenge-player/release.jks`        | Release key (PKCS12, RSA 4096)                                             |
+| `~/.config/movie-challenge-player/signing.properties` | `storeFile`, `storePassword`, `keyAlias`, `keyPassword` (random, mode 600) |
+
+The script does nothing if the files already exist. Set `MOVIE_PLAYER_SIGNING=/path/to/signing.properties` to use another file. Gradle reads the file at build time (`plugins/withReleaseSigning.js`), so the generated `android/` folder holds no secrets. Without the file, the release build fails.
+
+**Back up both files.** Android only installs an update over an existing copy if the same key signed it. If you lose the key, uninstall the app first (this deletes the imported videos and settings).
+
+### Release hardening
+
+`app.json` and `plugins/withReleaseVariant.js` set these for the release build:
+
+- `allowBackup` is off, so `adb backup` cannot copy the PIN or the settings.
+- `INTERNET`, `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` and `VIBRATE` are removed. Debug builds keep `INTERNET` to reach Metro. The video player library still adds `WAKE_LOCK` and `ACCESS_NETWORK_STATE`.
+- Native code is ARM only (`armeabi-v7a`, `arm64-v8a`).
+
+## Install on an Android tablet with USB
+
+Turn on **Developer options → USB debugging** on the tablet, connect it, then:
+
+```bash
+adb install -r dist/movie-challenge-player-1.0.0.apk
+```
+
+## Install on the Fire tablet (sideload)
+
+1. Copy the APK to the tablet: USB file transfer into `Download`, or upload it to Google Drive and download it in **Silk**.
+2. Go to **Settings → Security & Privacy → Apps from Unknown Sources** and allow **Files** (or **Silk Browser** if you downloaded it there).
+3. Open the APK in Files (or from Silk's downloads) and tap **Install**.
+
+To use `adb` instead: **Settings → Device Options → About Fire Tablet**, tap **Serial Number** 7 times, then turn on **Developer Options → Enable ADB** and use the `adb install` command above.
+
+## Tests on a tablet emulator
+
+```bash
+pnpm emulator:tablet   # creates and boots a Pixel Tablet (API 34) emulator as emulator-5580
+pnpm e2e               # installs dist/*.apk and runs the Maestro flows in .maestro/
+pnpm verify            # pnpm check + build:apk + emulator:tablet + e2e
+```
+
+You need [Maestro](https://maestro.dev) and `ffmpeg` (it makes a 3-second test clip in `dist/e2e/`). `HEADLESS=1 pnpm emulator:tablet` runs the emulator without a window.
 
 ## Getting videos onto the tablet
 
@@ -74,5 +103,4 @@ Once imported, you can delete the copy in Downloads to free space.
 ## Notes
 
 - This requires Fire OS 7 or newer (Android 9+). Any Fire HD 10 from 2019 onwards is fine.
-- To test before building: `npx expo start`, then open it in the Expo Go app on an Android phone.
-  (Expo Go isn't in the Amazon Appstore, so test on a phone or go straight to the APK.)
+- To try a change during development: `pnpm android` builds a debug version and runs it on a connected device or emulator.
