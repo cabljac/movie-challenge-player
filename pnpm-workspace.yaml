@@ -1,0 +1,10 @@
+# Expo SDK patches must match the SDK; exempt them from the global release-age delay.
+minimumReleaseAgeExclude:
+  - expo
+  - 'expo-*'
+  - '@expo/*'
+  - babel-preset-expo
+  - jest-expo
+  - eslint-config-expo
+  - noxcturnal
+  - '@noxcturnal/*'
