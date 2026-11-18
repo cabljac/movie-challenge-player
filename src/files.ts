@@ -13,11 +13,14 @@ export async function importFile(type: string): Promise<StoredFile | null> {
   const asset = res.assets[0];
   const dir = new Directory(Paths.document, 'videos');
   if (!dir.exists) dir.create();
-  const name = asset.name || (type.startsWith('image') ? 'logo.png' : 'video.mp4');
+  const isImage = type.startsWith('image');
+  const name = asset.name || (isImage ? 'logo.png' : 'video.mp4');
   const safeName = `${Date.now()}-${name.replace(/[^\w.-]/g, '_')}`;
   const dest = new File(dir, safeName);
   await new File(asset.uri).move(dest);
-  if (!dest.exists) throw new Error('The video could not be copied into the app.');
+  if (!dest.exists) {
+    throw new Error(`The ${isImage ? 'logo' : 'video'} could not be copied into the app.`);
+  }
   return { uri: dest.uri, name };
 }
 
