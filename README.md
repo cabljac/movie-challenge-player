@@ -5,6 +5,7 @@
 An offline video player with age-group routing for 3 Minute Movie Challenge outreach.
 
 ## What it does
+
 - The home screen shows big age-group buttons (editable), and each one plays the video you've assigned to it.
 - Videos are picked on the tablet and copied into the app, so they play with no Wi-Fi.
 - You can add extra video slots for special event films.
@@ -14,6 +15,7 @@ An offline video player with age-group routing for 3 Minute Movie Challenge outr
 - The screen stays awake, and the back button never exits mid-video.
 
 ## Branding
+
 - **Logo:** open settings → Look → **Choose logo** and pick an image file on the tablet (PNG with a transparent background looks best). The app doesn't include WTF's logo; organisers can export it from the Canva design assets in the WTF organiser wiki.
 - **Colours:** pick a preset or type hex codes (e.g. `#14213d`) to match the official design assets. Text switches between black and white automatically so it stays readable.
 - **The "Unofficial app · not made or endorsed by We The Free" label always shows** on the start, warning and thank-you screens and can't be turned off. It's hidden only while a film plays.
@@ -44,11 +46,14 @@ eas build -p android --profile preview
 When the build finishes (about 10–15 minutes), EAS prints a link and a QR code to the `.apk`.
 
 ## Install on the Fire tablet
+
 1. Go to **Settings → Security & Privacy → Apps from Unknown Sources** and allow **Silk Browser** (or Files).
 2. Open the EAS link in Silk on the tablet, download the APK and tap it to install.
 
 ## Getting videos onto the tablet
+
 The Fire has no Google Drive app by default. The simplest route:
+
 - Open drive.google.com in **Silk**, open each video, choose **⋮ → Download**, and it saves to Downloads.
 - Or plug the tablet into a computer with USB and copy the MP4s into `Download`.
 
@@ -58,6 +63,7 @@ Once imported, you can delete the copy in Downloads to free space.
 **Tip:** MP4 (H.264 video + AAC audio) at 720p or 1080p is the safest format for Fire tablets.
 
 ## Limits to know about
+
 - **Age is self-reported.** The buttons go by what people tap. Turn on "Volunteer PIN required" for any film that needs an adult's OK.
 - **The Home and Recents buttons can't be blocked** by an ordinary app. Back is blocked, and if someone does leave with Home the app resets to the start screen. Fire OS has its own **App Pinning** (Settings → Security & Privacy) which locks the tablet to one app; it's worth turning on for events.
 - **Use an approval PIN in public.** People can watch you type. In settings you can set a second PIN that only approves videos and can't open settings.
@@ -66,6 +72,7 @@ Once imported, you can delete the copy in Downloads to free space.
 - **Forgot the PIN?** Go to Fire Settings → Apps & Notifications → Movie Challenge Player → Storage → Clear data. This resets the app to the defaults (PIN 1234) and removes the imported videos.
 
 ## Notes
+
 - This requires Fire OS 7 or newer (Android 9+). Any Fire HD 10 from 2019 onwards is fine.
 - To test before building: `npx expo start`, then open it in the Expo Go app on an Android phone.
   (Expo Go isn't in the Amazon Appstore, so test on a phone or go straight to the APK.)
