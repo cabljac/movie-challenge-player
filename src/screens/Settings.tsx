@@ -40,7 +40,7 @@ export function Settings({
   onClose: () => void;
 }) {
   const [c, setC] = useState(config);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'video' | 'logo' | null>(null);
 
   const update = (patch: Partial<Config>) => setC((prev) => ({ ...prev, ...patch }));
   const updateVideo = (id: string, patch: Partial<Video>) =>
@@ -49,17 +49,30 @@ export function Settings({
     update({ groups: c.groups.map((g) => (g.id === id ? { ...g, ...patch } : g)) });
 
   // Immediate saves (after importing/removing files) must never store a
-  // half-typed PIN, or a volunteer could be locked out / left with no PIN.
+  // half-typed value: a short PIN could lock a volunteer out, and a bad colour
+  // or blank name would be written without the checks in done().
   const persist = (next: Config) =>
     onSave({
       ...next,
       pin: next.pin && next.pin.length >= 4 ? next.pin : config.pin,
       approvePin: approveOk(next) ? next.approvePin : config.approvePin,
+      accent: isHex(next.accent) ? next.accent : config.accent,
+      background: isHex(next.background) ? next.background : config.background,
+      videos: next.videos.map((v) =>
+        v.name.trim()
+          ? v
+          : { ...v, name: config.videos.find((x) => x.id === v.id)?.name ?? 'Untitled video' },
+      ),
+      groups: next.groups.map((g) =>
+        g.label.trim()
+          ? g
+          : { ...g, label: config.groups.find((x) => x.id === g.id)?.label ?? 'Untitled group' },
+      ),
     });
 
   const pick = async (video: Video) => {
     try {
-      setBusy(true);
+      setBusy('video');
       const file = await importFile('video/*');
       if (file) {
         removeFile(video.file);
@@ -73,13 +86,13 @@ export function Settings({
     } catch (e) {
       Alert.alert('Could not import video', String((e as Error)?.message ?? e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   const pickLogo = async () => {
     try {
-      setBusy(true);
+      setBusy('logo');
       const file = await importFile('image/*');
       if (file) {
         removeFile(c.logo);
@@ -90,7 +103,7 @@ export function Settings({
     } catch (e) {
       Alert.alert('Could not import image', String((e as Error)?.message ?? e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -122,6 +135,16 @@ export function Settings({
       },
     ]);
   };
+
+  const deleteGroup = (group: Group) =>
+    Alert.alert('Remove age group?', group.label, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => update({ groups: c.groups.filter((x) => x.id !== group.id) }),
+      },
+    ]);
 
   const done = () => {
     if (!c.pin || c.pin.length < 4) {
@@ -201,8 +224,12 @@ export function Settings({
             {fileExists(c.logo) && (
               <Image source={{ uri: c.logo.uri }} style={s.logoThumb} resizeMode="contain" />
             )}
-            <Btn label={c.logo ? 'Change logo' : 'Choose logo'} onPress={pickLogo} />
-            {c.logo && <Btn label="Remove" onPress={removeLogo} />}
+            <Btn
+              testID="settings-logo-pick"
+              label={c.logo ? 'Change logo' : 'Choose logo'}
+              onPress={pickLogo}
+            />
+            {c.logo && <Btn testID="settings-logo-remove" label="Remove" onPress={removeLogo} />}
           </View>
           <Text style={s.small}>Colour presets</Text>
           <View style={[s.chips, { marginBottom: 10 }]}>
@@ -259,7 +286,7 @@ export function Settings({
                   value={v.name}
                   onChangeText={(t) => updateVideo(v.id, { name: t })}
                 />
-                <Btn label="✕" onPress={() => deleteVideo(v)} />
+                <Btn testID={`video-${v.id}-delete`} label="✕" onPress={() => deleteVideo(v)} />
               </View>
               <Text style={[s.small, !fileExists(v.file) && s.warn]}>
                 {fileExists(v.file) ? `File: ${v.file.name}` : 'No file chosen'}
@@ -320,10 +347,7 @@ export function Settings({
                   value={g.label}
                   onChangeText={(t) => updateGroup(g.id, { label: t })}
                 />
-                <Btn
-                  label="✕"
-                  onPress={() => update({ groups: c.groups.filter((x) => x.id !== g.id) })}
-                />
+                <Btn testID={`group-${g.id}-delete`} label="✕" onPress={() => deleteGroup(g)} />
               </View>
               {!c.videos.some((v) => v.id === g.videoId) && (
                 <Text style={[s.small, s.warn]}>No video chosen — tap one below</Text>
@@ -411,9 +435,9 @@ export function Settings({
       </ScrollView>
 
       {busy && (
-        <View style={s.busy}>
+        <View testID="settings-busy" style={s.busy}>
           <ActivityIndicator size="large" color="#fff" />
-          <Text style={s.body}>Importing video…</Text>
+          <Text style={s.body}>Importing {busy}…</Text>
         </View>
       )}
     </View>
