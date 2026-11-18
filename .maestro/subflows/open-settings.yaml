@@ -1,0 +1,11 @@
+appId: dev.jacobcable.moviechallengeplayer
+---
+- runFlow: open-pin.yaml
+- runFlow:
+    file: enter-pin.yaml
+    env:
+      PIN: '1234'
+- extendedWaitUntil:
+    visible:
+      id: settings-screen
+    timeout: 5000

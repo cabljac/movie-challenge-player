@@ -1,0 +1,10 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: Holding the title and entering the PIN opens settings; Save & close returns home
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/open-settings.yaml
+- assertVisible: Volunteer settings
+- runFlow: subflows/save-settings.yaml
+- assertNotVisible:
+    id: settings-screen

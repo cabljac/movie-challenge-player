@@ -1,0 +1,21 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: Home shows title, age groups and the Unofficial badge
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 15000
+- assertVisible: 3 Minute Movie Challenge
+- assertVisible: How old are you\?
+- assertVisible:
+    id: group-g1
+    text: Under 12
+- assertVisible:
+    id: group-g2
+    text: 12 – 15
+- assertVisible:
+    id: group-g3
+    text: 16\+
+- assertVisible: Unofficial app · not made or endorsed by We The Free

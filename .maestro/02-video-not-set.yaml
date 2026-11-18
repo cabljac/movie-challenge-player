@@ -1,0 +1,18 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: A group with no video shows "Video not set"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: group-g1
+    timeout: 15000
+- tapOn:
+    id: group-g1
+- assertVisible: Video not set
+- assertVisible: Ask a volunteer to choose this video in settings.
+- tapOn: (?i)ok
+- assertVisible:
+    id: home-title
+- assertNotVisible:
+    id: player-screen

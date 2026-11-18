@@ -1,0 +1,12 @@
+appId: dev.jacobcable.moviechallengeplayer
+---
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 15000
+- longPressOn:
+    id: home-title
+- extendedWaitUntil:
+    visible:
+      id: pin-input
+    timeout: 5000
