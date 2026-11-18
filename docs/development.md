@@ -91,7 +91,7 @@ When you fix a bug, first write a test or flow that fails because of it.
 pnpm release
 ```
 
-The script stops unless the tree is clean, the tag is new and `versionCode` went up. It then runs `pnpm verify` (or only `pnpm check` and `pnpm build:apk` with `SKIP_E2E=1`) and writes a SHA-256 checksum. It asks before it pushes the tag and creates the GitHub Release with the APK, the checksum and the changelog notes.
+The script stops unless the tree is clean, the tag is new and `versionCode` went up. It then runs `pnpm verify` (or only `pnpm check` and `pnpm build:apk` with `SKIP_E2E=1`) and writes a SHA-256 checksum. It asks before it pushes the tag and creates the GitHub Release with the APK, the checksum and the changelog notes. `pnpm release --yes` skips the question, for use in scripts.
 
 ## Dependencies
 

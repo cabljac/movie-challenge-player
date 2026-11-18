@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Builds, verifies and publishes a GitHub Release with the signed APK.
-# Usage: pnpm release   (SKIP_E2E=1 skips the emulator flows)
+# Usage: pnpm release [--yes]   (--yes skips the confirmation; SKIP_E2E=1 skips the emulator flows)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+
+YES=0
+[[ "${1:-}" == "--yes" ]] && YES=1
 
 die() {
   echo "error: $*" >&2
@@ -38,11 +41,12 @@ NOTES="$(awk -v v="$VERSION" '
 ' CHANGELOG.md)"
 [[ -n "${NOTES//[[:space:]]/}" ]] || die "CHANGELOG.md has no '## [$VERSION]' section"
 
+# Build and test tools (emulator, adb, Maestro) read stdin; keep them off the confirmation.
 if [[ "${SKIP_E2E:-0}" == "1" ]]; then
-  pnpm check
-  pnpm build:apk
+  pnpm check </dev/null
+  pnpm build:apk </dev/null
 else
-  pnpm verify
+  pnpm verify </dev/null
 fi
 
 (cd dist && shasum -a 256 "$(basename "$APK")" >"$(basename "$APK").sha256")
@@ -52,8 +56,11 @@ echo
 echo "Ready to publish $TAG (versionCode $VERSION_CODE) to $REPO:"
 echo "  $APK"
 echo "  $APK.sha256"
-read -r -p "Push the tag and create the GitHub Release? [y/N] " answer
-[[ "$answer" == "y" || "$answer" == "Y" ]] || die "cancelled"
+if ((!YES)); then
+  answer=""
+  read -r -p "Push the tag and create the GitHub Release? [y/N] " answer </dev/tty || true
+  [[ "$answer" == "y" || "$answer" == "Y" ]] || die "cancelled"
+fi
 
 git tag -a "$TAG" -m "Release $TAG"
 git push origin main "$TAG"
