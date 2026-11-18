@@ -1,5 +1,5 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PAUSE_LIMIT_MS, type StoredFile } from '../config';
@@ -20,6 +20,7 @@ export function Player({
   onAbandon: () => void;
 }) {
   const [paused, setPaused] = useState(false);
+  const started = useRef(false);
   const player = useVideoPlayer(file.uri, (p) => {
     p.loop = false;
     p.play();
@@ -36,7 +37,8 @@ export function Player({
     const subs = [
       player.addListener('playToEnd', end),
       player.addListener('playingChange', (e) => {
-        if (!ended) setPaused(!e.isPlaying);
+        if (e.isPlaying) started.current = true;
+        if (!ended && started.current) setPaused(!e.isPlaying);
       }),
       player.addListener('statusChange', (e) => {
         if (e.status === 'error' && !ended) {

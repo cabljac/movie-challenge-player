@@ -3,10 +3,10 @@ import { File, Paths } from 'expo-file-system';
 
 import { fileExists, importFile, removeFile } from '../../src/files';
 
-function makeSource(name = 'picked.mp4'): File {
+async function makeSource(name = 'picked.mp4'): Promise<File> {
   const source = new File(Paths.cache, name);
   source.create({ overwrite: true });
-  source.write('bytes');
+  await source.write('bytes');
   return source;
 }
 
@@ -51,7 +51,7 @@ describe('importFile', () => {
 
   test('copies into the videos folder with a sanitised, timestamped name', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(1234);
-    const source = makeSource();
+    const source = await makeSource();
     pick(source.uri, 'my movie (1).mp4');
 
     const file = await importFile('video/*');
@@ -63,35 +63,35 @@ describe('importFile', () => {
   });
 
   test('falls back to video.mp4 when the asset has no name', async () => {
-    const source = makeSource();
+    const source = await makeSource();
     pick(source.uri);
     const file = await importFile('video/*');
     expect(file?.name).toBe('video.mp4');
   });
 
   test('falls back to logo.png for images with no name', async () => {
-    const source = makeSource('logo-src.png');
+    const source = await makeSource('logo-src.png');
     pick(source.uri);
     const file = await importFile('image/*');
     expect(file?.name).toBe('logo.png');
   });
 
   test('rejects when the move fails', async () => {
-    const source = makeSource();
+    const source = await makeSource();
     pick(source.uri, 'a.mp4');
     jest.spyOn(File.prototype, 'move').mockRejectedValue(new Error('disk full'));
     await expect(importFile('video/*')).rejects.toThrow('disk full');
   });
 
   test('names the video in the error when a video does not land', async () => {
-    const source = makeSource();
+    const source = await makeSource();
     pick(source.uri, 'a.mp4');
     jest.spyOn(File.prototype, 'move').mockResolvedValue(undefined);
     await expect(importFile('video/*')).rejects.toThrow('The video could not be copied');
   });
 
   test('names the logo in the error when an image does not land', async () => {
-    const source = makeSource('l.png');
+    const source = await makeSource('l.png');
     pick(source.uri, 'l.png');
     jest.spyOn(File.prototype, 'move').mockResolvedValue(undefined);
     await expect(importFile('image/*')).rejects.toThrow('The logo could not be copied');
@@ -99,8 +99,8 @@ describe('importFile', () => {
 });
 
 describe('removeFile', () => {
-  test('deletes an existing file', () => {
-    const f = makeSource('rm.mp4');
+  test('deletes an existing file', async () => {
+    const f = await makeSource('rm.mp4');
     removeFile({ uri: f.uri, name: 'rm.mp4' });
     expect(f.exists).toBe(false);
   });
@@ -114,8 +114,8 @@ describe('removeFile', () => {
     ).not.toThrow();
   });
 
-  test('swallows delete errors', () => {
-    const f = makeSource('err.mp4');
+  test('swallows delete errors', async () => {
+    const f = await makeSource('err.mp4');
     jest.spyOn(File.prototype, 'delete').mockImplementation(() => {
       throw new Error('locked');
     });
@@ -124,8 +124,8 @@ describe('removeFile', () => {
 });
 
 describe('fileExists', () => {
-  test('is true for a file on disk', () => {
-    const f = makeSource('here.mp4');
+  test('is true for a file on disk', async () => {
+    const f = await makeSource('here.mp4');
     expect(fileExists({ uri: f.uri, name: 'here.mp4' })).toBe(true);
   });
 
