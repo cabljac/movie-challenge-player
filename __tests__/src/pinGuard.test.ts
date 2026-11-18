@@ -106,6 +106,11 @@ describe('fail count decay', () => {
     expect(checkPin('0000', PINS, T0 + FAIL_DECAY_MS + 1)).toEqual({ kind: 'wrong' });
   });
 
+  test('a count from the future is forgotten after the clock moves back', () => {
+    failTimes(MAX_TRIES - 1);
+    expect(checkPin('0000', PINS, T0 - 24 * 60 * 60 * 1000)).toEqual({ kind: 'wrong' });
+  });
+
   test('each fail refreshes the decay window', () => {
     failTimes(MAX_TRIES - 2);
     checkPin('0000', PINS, T0 + FAIL_DECAY_MS);

@@ -26,7 +26,8 @@ function count(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-const isStale = (lastFailAt: number, now: number) => now - lastFailAt > FAIL_DECAY_MS;
+const isStale = (lastFailAt: number, now: number) =>
+  now < lastFailAt || now - lastFailAt > FAIL_DECAY_MS;
 
 function decay(now: number): void {
   if (state.fails > 0 && isStale(state.lastFailAt, now)) state.fails = 0;

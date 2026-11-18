@@ -42,14 +42,21 @@ echo "==> installing $APK"
 
 echo "==> maestro"
 FLOWS=("$@")
-[[ ${#FLOWS[@]} -gt 0 ]] || FLOWS=(.maestro)
+[[ ${#FLOWS[@]} -gt 0 ]] || FLOWS=(.maestro/*.yaml)
+# Split by the soft-keyboard tag here rather than with Maestro's tag filters,
+# which are skipped for a single file and error when a pass matches nothing.
+MAIN=()
+KEYBOARD=()
+for flow in "${FLOWS[@]}"; do
+  if grep -q -- '- soft-keyboard' "$flow"; then KEYBOARD+=("$flow"); else MAIN+=("$flow"); fi
+done
 run_maestro() {
   local name="$1"
   shift
   maestro --device "$SERIAL" test \
     --format junit --output "dist/e2e/report-$name.xml" \
     --test-output-dir "dist/e2e/output-$name" \
-    "$@" "${FLOWS[@]}"
+    "$@"
 }
 set_soft_keyboard() {
   "$ADB" -s "$SERIAL" shell settings put secure show_ime_with_hard_keyboard "$1"
@@ -57,7 +64,11 @@ set_soft_keyboard() {
 # Most flows run with the soft keyboard hidden so it can't cover elements by chance;
 # soft-keyboard flows check the layout with it shown.
 trap 'set_soft_keyboard 0' EXIT
-set_soft_keyboard 0
-run_maestro main --exclude-tags soft-keyboard
-set_soft_keyboard 1
-run_maestro keyboard --include-tags soft-keyboard
+if [[ ${#MAIN[@]} -gt 0 ]]; then
+  set_soft_keyboard 0
+  run_maestro main "${MAIN[@]}"
+fi
+if [[ ${#KEYBOARD[@]} -gt 0 ]]; then
+  set_soft_keyboard 1
+  run_maestro keyboard "${KEYBOARD[@]}"
+fi
