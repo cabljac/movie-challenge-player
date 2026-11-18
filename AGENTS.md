@@ -1,6 +1,6 @@
 # Movie Challenge Player
 
-Offline kiosk video player for Android tablets (generic Android and Amazon Fire OS 7+). Personal use, never published to a store. Unofficial: the "Unofficial app" badge must stay on every public screen.
+Offline kiosk video player for Android tablets (generic Android and Amazon Fire OS 7+). Open source (MIT). APKs ship through GitHub Releases (`pnpm release`), never app stores. User docs live in `docs/`; keep them and `CHANGELOG.md` in step with behaviour changes. Unofficial: the "Unofficial app" badge must stay on every public screen.
 
 ## Stack
 
