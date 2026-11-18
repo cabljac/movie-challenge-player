@@ -7,7 +7,12 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 AVD="${TABLET_AVD:-Movie_Player_Tablet_API_34}"
 PORT="${TABLET_PORT:-5580}"
 SERIAL="emulator-$PORT"
-ARCH="$([[ "$(uname -m)" == "arm64" ]] && echo arm64-v8a || echo x86_64)"
+# The release APK ships ARM ABIs only, so an x86_64 emulator can't install it.
+if [[ "$(uname -m)" != "arm64" ]]; then
+  echo "error: E2E needs an Apple Silicon (arm64) Mac to run an ARM emulator." >&2
+  exit 1
+fi
+ARCH="arm64-v8a"
 IMAGE="system-images;android-34;google_apis;$ARCH"
 ADB="$ANDROID_HOME/platform-tools/adb"
 EMULATOR="$ANDROID_HOME/emulator/emulator"

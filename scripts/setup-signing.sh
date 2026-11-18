@@ -2,8 +2,8 @@
 # Creates the release keystore and its credentials file outside the repo. Safe to re-run.
 set -euo pipefail
 
-DIR="${MOVIE_PLAYER_SIGNING_DIR:-$HOME/.config/movie-challenge-player}"
-PROPS="${MOVIE_PLAYER_SIGNING:-$DIR/signing.properties}"
+PROPS="${MOVIE_PLAYER_SIGNING:-$HOME/.config/movie-challenge-player/signing.properties}"
+DIR="$(dirname "$PROPS")"
 KEYSTORE="$DIR/release.jks"
 ALIAS="movie-challenge-player"
 
