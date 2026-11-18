@@ -35,7 +35,6 @@ export const s = StyleSheet.create({
   },
   unofficial: {
     position: 'absolute',
-    bottom: 14,
     alignSelf: 'center',
     backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: 20,

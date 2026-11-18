@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, BackHandler, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PinModal } from './src/components/PinModal';
 import type { Config, Group, Video } from './src/config';
@@ -109,42 +110,44 @@ export default function App() {
   };
 
   return (
-    <ThemeContext.Provider value={{ accent: config.accent, background: config.background }}>
-      <View style={[s.root, { backgroundColor: config.background }]}>
-        <StatusBar hidden />
+    <SafeAreaProvider>
+      <ThemeContext.Provider value={{ accent: config.accent, background: config.background }}>
+        <View style={[s.root, { backgroundColor: config.background }]}>
+          <StatusBar hidden />
 
-        {screen === 'home' && (
-          <Home config={config} onChoose={choose} onSecret={() => setPinFor('settings')} />
-        )}
+          {screen === 'home' && (
+            <Home config={config} onChoose={choose} onSecret={() => setPinFor('settings')} />
+          )}
 
-        {screen === 'confirm' && current && (
-          <Confirm onWatch={() => setScreen('play')} onBack={goHome} />
-        )}
+          {screen === 'confirm' && current && (
+            <Confirm onWatch={() => setScreen('play')} onBack={goHome} />
+          )}
 
-        {screen === 'play' && current?.file && (
-          <Player
-            file={current.file}
-            allowSeek={config.allowSeek}
-            onDone={finished}
-            onError={playError}
-            onAbandon={goHome}
+          {screen === 'play' && current?.file && (
+            <Player
+              file={current.file}
+              allowSeek={config.allowSeek}
+              onDone={finished}
+              onError={playError}
+              onAbandon={goHome}
+            />
+          )}
+
+          {screen === 'thanks' && <Thanks seconds={config.thanksSeconds} onDone={goHome} />}
+
+          {screen === 'settings' && <Settings config={config} onSave={save} onClose={goHome} />}
+
+          <PinModal
+            visible={pinFor !== null}
+            pins={pinFor === 'settings' ? [config.pin] : [config.pin, config.approvePin]}
+            message={
+              pinFor && pinFor !== 'settings' ? 'A volunteer needs to approve this video.' : null
+            }
+            onOk={pinOk}
+            onCancel={() => setPinFor(null)}
           />
-        )}
-
-        {screen === 'thanks' && <Thanks seconds={config.thanksSeconds} onDone={goHome} />}
-
-        {screen === 'settings' && <Settings config={config} onSave={save} onClose={goHome} />}
-
-        <PinModal
-          visible={pinFor !== null}
-          pins={pinFor === 'settings' ? [config.pin] : [config.pin, config.approvePin]}
-          message={
-            pinFor && pinFor !== 'settings' ? 'A volunteer needs to approve this video.' : null
-          }
-          onOk={pinOk}
-          onCancel={() => setPinFor(null)}
-        />
-      </View>
-    </ThemeContext.Provider>
+        </View>
+      </ThemeContext.Provider>
+    </SafeAreaProvider>
   );
 }

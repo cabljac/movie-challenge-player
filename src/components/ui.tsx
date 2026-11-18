@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { type KeyboardTypeOptions, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { UNOFFICIAL_TEXT, textOn } from '../config';
 import { s } from '../styles';
 import { useTheme } from '../theme';
+
+const BADGE_GAP = 14;
 
 /** Themed button; `primary` uses the accent colour. */
 export function Btn({
@@ -102,8 +105,13 @@ export function Toggle({
 
 /** Fixed "unofficial" label for public screens. Cannot be disabled. */
 export function UnofficialBadge() {
+  const { bottom } = useSafeAreaInsets();
   return (
-    <View style={s.unofficial} pointerEvents="none">
+    <View
+      testID="unofficial-badge"
+      style={[s.unofficial, { bottom: bottom + BADGE_GAP }]}
+      pointerEvents="none"
+    >
       <Text style={s.unofficialText}>{UNOFFICIAL_TEXT}</Text>
     </View>
   );
