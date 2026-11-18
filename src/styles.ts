@@ -114,11 +114,13 @@ export const s = StyleSheet.create({
     paddingHorizontal: 14,
   },
   chipText: { color: '#ccc', fontSize: 16 },
+  // Top-aligned: centred, the soft keyboard covers the buttons on landscape tablets.
   modalBg: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.7)',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 48,
   },
   modal: { backgroundColor: '#1c1c1c', padding: 24, borderRadius: 16, width: 360, gap: 16 },
   busy: {

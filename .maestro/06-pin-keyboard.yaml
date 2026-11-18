@@ -1,0 +1,16 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: PIN prompt buttons stay usable above the soft keyboard
+tags:
+  - soft-keyboard
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/open-pin.yaml
+- tapOn:
+    id: pin-input
+- tapOn:
+    id: pin-cancel
+- assertNotVisible:
+    id: pin-input
+- assertVisible:
+    id: home-title
