@@ -1,4 +1,4 @@
-# Movie Challenge Player (Fire tablet) (UNOFFICIAL)
+# Movie Challenge Player for Android and Fire tablets (UNOFFICIAL)
 
 > **Unofficial.** This is a volunteer-made player for running 3 Minute Movie Challenge stalls. It is not made, endorsed or supported by We The Free. The app shows this on every public screen.
 
@@ -22,7 +22,7 @@ An offline video player with age-group routing for 3 Minute Movie Challenge outr
 
 ## Build the APK (local, no Expo account)
 
-You need macOS or Linux with Node.js 24, pnpm 10, JDK 21 and the Android SDK (`ANDROID_HOME`, default `~/Library/Android/sdk`).
+You need macOS or Linux with Node.js 24, pnpm 10, JDK 21 and the Android SDK (`ANDROID_HOME`, default `~/Library/Android/sdk`). Run `pnpm check` (lint, typecheck, format and unit tests) before you build.
 
 ```bash
 pnpm install
@@ -77,7 +77,9 @@ pnpm e2e               # installs dist/*.apk and runs the Maestro flows in .maes
 pnpm verify            # pnpm check + build:apk + emulator:tablet + e2e
 ```
 
-You need [Maestro](https://maestro.dev) and `ffmpeg` (it makes a 3-second test clip in `dist/e2e/`). `HEADLESS=1 pnpm emulator:tablet` runs the emulator without a window.
+You need an Apple Silicon Mac (the APK is ARM only, so it can't install on an x86_64 emulator), [Maestro](https://maestro.dev) and `ffmpeg` (it makes a 3-second test clip in `dist/e2e/`). `HEADLESS=1 pnpm emulator:tablet` runs the emulator without a window.
+
+The emulator hides the soft keyboard so it can't cover elements by chance. Flows tagged `soft-keyboard` run in a second pass with the keyboard shown, to check that the PIN prompt stays usable.
 
 ## Getting videos onto the tablet
 
@@ -94,13 +96,13 @@ Once imported, you can delete the copy in Downloads to free space.
 ## Limits to know about
 
 - **Age is self-reported.** The buttons go by what people tap. Turn on "Volunteer PIN required" for any film that needs an adult's OK.
-- **The Home and Recents buttons can't be blocked** by an ordinary app. Back is blocked, and if someone does leave with Home the app resets to the start screen. Fire OS has its own **App Pinning** (Settings → Security & Privacy) which locks the tablet to one app; it's worth turning on for events.
+- **The Home and Recents buttons can't be blocked** by an ordinary app. Back is blocked, and if someone does leave with Home the app resets to the start screen. Turn on **App Pinning** for events. It locks the tablet to one app and hides the taskbar. On Fire OS: Settings → Security & Privacy. On Android: Settings → Security → App pinning.
 - **Use an approval PIN in public.** People can watch you type. In settings you can set a second PIN that only approves videos and can't open settings.
-- **PIN guessing:** 5 wrong tries locks the PIN prompt for 60 seconds.
-- **Walk-aways:** a video left paused for 2 minutes goes back to the start screen.
-- **Forgot the PIN?** Go to Fire Settings → Apps & Notifications → Movie Challenge Player → Storage → Clear data. This resets the app to the defaults (PIN 1234) and removes the imported videos.
+- **PIN guessing:** 5 wrong tries locks the PIN prompt for 60 seconds. Wrong tries are remembered across app restarts for 15 minutes, so closing the app doesn't reset the count.
+- **Walk-aways:** a video left paused for 2 minutes, or one that never starts playing, goes back to the start screen.
+- **Forgot the PIN?** Clear the app's data: on Fire OS, Settings → Apps & Notifications → Movie Challenge Player → Storage → Clear data; on Android, Settings → Apps → Movie Challenge Player → Storage → Clear storage. This resets the app to the defaults (PIN 1234) and removes the imported videos.
 
 ## Notes
 
-- This requires Fire OS 7 or newer (Android 9+). Any Fire HD 10 from 2019 onwards is fine.
+- Android 7 or newer is required. It is tested on an Android 14 tablet emulator. On Fire tablets, use Fire OS 7 or newer (any Fire HD 10 from 2019 onwards).
 - To try a change during development: `pnpm android` builds a debug version and runs it on a connected device or emulator.

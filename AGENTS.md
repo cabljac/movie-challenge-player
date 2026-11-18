@@ -10,16 +10,18 @@ Offline kiosk video player for Android tablets (generic Android and Amazon Fire 
 
 ## Layout
 
-| Path               | Contents                                                                       |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `App.tsx`          | Root: config load/save, screen state, back/AppState handling, PIN routing      |
-| `src/config.ts`    | Types, defaults, `normalise`, `textOn`, `isHex`                                |
-| `src/storage.ts`   | Load/save config in AsyncStorage                                               |
-| `src/pinGuard.ts`  | `checkPin` and lockout state                                                   |
-| `src/files.ts`     | Import/remove/check files in app storage                                       |
-| `src/screens/*`    | `Home`, `Confirm`, `Player`, `Thanks`, `Settings`                              |
-| `src/components/*` | `PinModal`, shared UI (`Btn`, `Field`, `Toggle`, `Section`, `UnofficialBadge`) |
-| `__tests__/`       | Jest tests, mirroring `src/` paths                                             |
+| Path                   | Contents                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `App.tsx`              | Root: config load/save, screen state, back/AppState handling, PIN routing      |
+| `src/config.ts`        | Types, defaults, `normalise`, `textOn`, `isHex`                                |
+| `src/storage.ts`       | Load/save config in AsyncStorage                                               |
+| `src/pinGuard.ts`      | `checkPin` and lockout state                                                   |
+| `src/files.ts`         | Import/remove/check files in app storage                                       |
+| `src/screens/*`        | `Home`, `Confirm`, `Player`, `Thanks`, `Settings`                              |
+| `src/components/*`     | `PinModal`, shared UI (`Btn`, `Field`, `Toggle`, `Section`, `UnofficialBadge`) |
+| `__tests__/`           | Jest tests, mirroring `src/` paths                                             |
+| `.maestro/`            | Maestro E2E flows run against the release APK on the tablet emulator           |
+| `scripts/`, `plugins/` | Build, signing, emulator and E2E scripts; Expo config plugins                  |
 
 ## Commands
 
@@ -28,6 +30,10 @@ pnpm check        # lint + typecheck + format:check + test. Must pass before any
 pnpm test <path>  # one test file
 pnpm format       # prettier --write
 pnpm android      # expo run:android (debug build on emulator/device)
+pnpm build:apk    # signed release APK in dist/ (run pnpm setup:signing once first)
+pnpm emulator:tablet  # create/boot the Pixel Tablet emulator (emulator-5580)
+pnpm e2e [flow]   # install dist APK and run Maestro flows in .maestro/
+pnpm verify       # check + build:apk + emulator:tablet + e2e
 ```
 
 `ANDROID_HOME=~/Library/Android/sdk`.
@@ -38,6 +44,7 @@ pnpm android      # expo run:android (debug build on emulator/device)
 - Testing Library v14: `render` is async. Always `await render(...)`. Use `test`, not `it`.
 - Fix bugs test-first: write a failing test that reproduces the bug, then fix.
 - Stable `testID`s are used by Maestro flows. Don't rename existing ones; add new ones as needed.
+- UI bugs seen on a device get a Maestro flow that reproduces them. Tag flows that need the soft keyboard shown with `soft-keyboard`.
 - No `any` casts. JSDoc on exported symbols. Comments only for constraints the code can't state.
 - Never use em dashes in new text.
 - Never edit generated `android/` or `ios/`. Configure native behaviour in `app.json`.
