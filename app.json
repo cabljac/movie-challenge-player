@@ -8,6 +8,7 @@
     "userInterfaceStyle": "dark",
     "android": {
       "package": "dev.jacobcable.moviechallengeplayer",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#14213d",
         "foregroundImage": "./assets/android-icon-foreground.png",

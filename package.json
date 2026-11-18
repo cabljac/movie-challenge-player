@@ -39,7 +39,8 @@
     "build:apk": "bash scripts/build-release.sh",
     "emulator:tablet": "bash scripts/tablet-emulator.sh",
     "e2e": "bash scripts/e2e.sh",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "release": "bash scripts/release.sh"
   },
   "private": true,
   "jest": {
@@ -53,5 +54,6 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/.claude/"
     ]
-  }
+  },
+  "license": "MIT"
 }
