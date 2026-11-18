@@ -53,23 +53,16 @@ async function setup(allowSeek = false) {
   return { fake, emit, onDone, onError, onAbandon };
 }
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 const badge = () => screen.queryByText(/Paused/);
 
 test('does not show the paused badge while loading, before playback starts', async () => {
   const { emit } = await setup();
   await emit('playingChange', { isPlaying: false });
   expect(badge()).toBeNull();
-});
-
-test('does not arm the walk-away timer while loading', async () => {
-  jest.useFakeTimers();
-  const { emit, onAbandon } = await setup();
-  await emit('playingChange', { isPlaying: false });
-  await act(async () => {
-    jest.advanceTimersByTime(PAUSE_LIMIT_MS + 1000);
-  });
-  expect(onAbandon).not.toHaveBeenCalled();
-  jest.useRealTimers();
 });
 
 test('shows the badge after playback started and then paused', async () => {
@@ -128,7 +121,6 @@ test('abandons after being paused for PAUSE_LIMIT_MS', async () => {
     jest.advanceTimersByTime(1);
   });
   expect(onAbandon).toHaveBeenCalledTimes(1);
-  jest.useRealTimers();
 });
 
 test('resuming before the limit does not abandon', async () => {
@@ -144,11 +136,53 @@ test('resuming before the limit does not abandon', async () => {
     jest.advanceTimersByTime(PAUSE_LIMIT_MS);
   });
   expect(onAbandon).not.toHaveBeenCalled();
-  jest.useRealTimers();
 });
 
 test('with allowSeek the tap overlay is absent', async () => {
   await setup(true);
   expect(screen.queryByTestId('player-toggle')).toBeNull();
   expect(screen.getByTestId('player-stop')).toBeTruthy();
+});
+
+test('abandons when playback never starts within PAUSE_LIMIT_MS', async () => {
+  jest.useFakeTimers();
+  const { emit, onAbandon } = await setup();
+  await emit('playingChange', { isPlaying: false });
+  await act(async () => {
+    jest.advanceTimersByTime(PAUSE_LIMIT_MS - 1);
+  });
+  expect(onAbandon).not.toHaveBeenCalled();
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(onAbandon).toHaveBeenCalledTimes(1);
+  expect(badge()).toBeNull();
+});
+
+test('starting playback cancels the never-started timer', async () => {
+  jest.useFakeTimers();
+  const { emit, onAbandon } = await setup();
+  await act(async () => {
+    jest.advanceTimersByTime(PAUSE_LIMIT_MS - 1000);
+  });
+  await emit('playingChange', { isPlaying: true });
+  await act(async () => {
+    jest.advanceTimersByTime(PAUSE_LIMIT_MS);
+  });
+  expect(onAbandon).not.toHaveBeenCalled();
+});
+
+test('with allowSeek a pause via player events still abandons after the limit', async () => {
+  jest.useFakeTimers();
+  const { emit, onAbandon } = await setup(true);
+  await emit('playingChange', { isPlaying: true });
+  await emit('playingChange', { isPlaying: false });
+  await act(async () => {
+    jest.advanceTimersByTime(PAUSE_LIMIT_MS - 1);
+  });
+  expect(onAbandon).not.toHaveBeenCalled();
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(onAbandon).toHaveBeenCalledTimes(1);
 });

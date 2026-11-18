@@ -63,7 +63,7 @@ export function Settings({
           ? v
           : { ...v, name: config.videos.find((x) => x.id === v.id)?.name ?? 'Untitled video' },
       ),
-      groups: next.groups.map((g) =>
+      groups: (next.groups.length ? next.groups : config.groups).map((g) =>
         g.label.trim()
           ? g
           : { ...g, label: config.groups.find((x) => x.id === g.id)?.label ?? 'Untitled group' },

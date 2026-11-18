@@ -21,6 +21,7 @@ export function Player({
 }) {
   const [paused, setPaused] = useState(false);
   const started = useRef(false);
+  const startTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const player = useVideoPlayer(file.uri, (p) => {
     p.loop = false;
     p.play();
@@ -37,7 +38,10 @@ export function Player({
     const subs = [
       player.addListener('playToEnd', end),
       player.addListener('playingChange', (e) => {
-        if (e.isPlaying) started.current = true;
+        if (e.isPlaying) {
+          started.current = true;
+          clearTimeout(startTimer.current);
+        }
         if (!ended && started.current) setPaused(!e.isPlaying);
       }),
       player.addListener('statusChange', (e) => {
@@ -49,6 +53,12 @@ export function Player({
     ];
     return () => subs.forEach((sub) => sub.remove());
   }, [player, onDone, onError]);
+
+  // A file that never starts (stuck buffer, no error) must not leave the screen black.
+  useEffect(() => {
+    startTimer.current = setTimeout(onAbandon, PAUSE_LIMIT_MS);
+    return () => clearTimeout(startTimer.current);
+  }, [onAbandon]);
 
   // Left paused (someone walked away): go back to the start screen.
   useEffect(() => {
