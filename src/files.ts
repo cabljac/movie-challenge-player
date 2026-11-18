@@ -16,7 +16,7 @@ export async function importFile(type: string): Promise<StoredFile | null> {
   const name = asset.name || (type.startsWith('image') ? 'logo.png' : 'video.mp4');
   const safeName = `${Date.now()}-${name.replace(/[^\w.-]/g, '_')}`;
   const dest = new File(dir, safeName);
-  new File(asset.uri).move(dest);
+  await new File(asset.uri).move(dest);
   if (!dest.exists) throw new Error('The video could not be copied into the app.');
   return { uri: dest.uri, name };
 }

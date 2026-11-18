@@ -31,8 +31,8 @@ export default function App() {
   const [pinFor, setPinFor] = useState<'settings' | Video | null>(null);
 
   useEffect(() => {
-    loadConfig().then(setConfig);
-    loadPinLock();
+    void loadConfig().then(setConfig);
+    void loadPinLock();
   }, []);
 
   const save = useCallback((c: Config) => {
