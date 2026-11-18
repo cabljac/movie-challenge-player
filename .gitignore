@@ -40,3 +40,6 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+coverage/
+.kotlin/
+*.pem
