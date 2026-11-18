@@ -1,5 +1,5 @@
 appId: dev.jacobcable.moviechallengeplayer
-name: Import a clip for Cartoon, play it from "Under 12", see thanks, return home
+name: Import a clip for Cartoon, play it from "Under 13", see thanks, return home
 ---
 # scripts/e2e.sh pushes mcp-test-clip.mp4 (3 s) to Download before the run.
 - launchApp:

@@ -61,9 +61,9 @@ export const DEFAULT_CONFIG: Config = {
     { id: 'uncensored', name: 'Uncensored', graphic: true, requirePin: true, file: null },
   ],
   groups: [
-    { id: 'g1', label: 'Under 12', videoId: 'cartoon' },
-    { id: 'g2', label: '12 – 15', videoId: 'censored' },
-    { id: 'g3', label: '16+', videoId: 'uncensored' },
+    { id: 'g1', label: 'Under 13', videoId: 'cartoon' },
+    { id: 'g2', label: '13-14', videoId: 'censored' },
+    { id: 'g3', label: '15+', videoId: 'uncensored' },
   ],
 };
 

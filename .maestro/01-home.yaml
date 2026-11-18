@@ -11,11 +11,11 @@ name: Home shows title, age groups and the Unofficial badge
 - assertVisible: How old are you\?
 - assertVisible:
     id: group-g1
-    text: Under 12
+    text: Under 13
 - assertVisible:
     id: group-g2
-    text: 12 – 15
+    text: 13-14
 - assertVisible:
     id: group-g3
-    text: 16\+
+    text: 15\+
 - assertVisible: Unofficial app · not made or endorsed by We The Free

@@ -83,7 +83,7 @@ describe('immediate saves keep only valid draft fields', () => {
     await type('Age group label', '');
     await press('video-uncensored-delete');
     await act(async () => lastAlertButton('Remove').onPress?.());
-    expect(lastSaved().groups[0].label).toBe('Under 12');
+    expect(lastSaved().groups[0].label).toBe('Under 13');
   });
 
   test('a half-typed PIN is not stored either', async () => {
@@ -146,7 +146,7 @@ describe('deleting an age group', () => {
   test('asks for confirmation before removing', async () => {
     await renderSettings();
     await press('group-g1-delete');
-    expect(alertSpy).toHaveBeenCalledWith('Remove age group?', 'Under 12', expect.any(Array));
+    expect(alertSpy).toHaveBeenCalledWith('Remove age group?', 'Under 13', expect.any(Array));
     expect(screen.getByTestId('group-edit-g1')).toBeOnTheScreen();
   });
 

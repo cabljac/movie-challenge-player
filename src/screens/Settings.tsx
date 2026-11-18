@@ -123,7 +123,7 @@ export function Settings({
         onPress: () => {
           removeFile(video.file);
           const videos = c.videos.filter((v) => v.id !== video.id);
-          // Never re-route a group to another video (could send "Under 12" to
+          // Never re-route a group to another video (could send "Under 13" to
           // the uncensored film). Leave it unassigned instead.
           const groups = c.groups.map((g) =>
             g.videoId === video.id ? { ...g, videoId: null } : g,
