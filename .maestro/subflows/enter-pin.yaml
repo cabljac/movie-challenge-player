@@ -1,0 +1,7 @@
+appId: dev.jacobcable.moviechallengeplayer
+---
+- tapOn:
+    id: pin-input
+- inputText: ${PIN}
+- tapOn:
+    id: pin-submit

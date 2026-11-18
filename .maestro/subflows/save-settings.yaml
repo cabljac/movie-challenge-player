@@ -1,0 +1,11 @@
+appId: dev.jacobcable.moviechallengeplayer
+---
+# The default PIN and the videos with no file always raise this warning.
+- tapOn:
+    id: settings-save
+- assertVisible: Check before saving
+- tapOn: (?i)save
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 5000

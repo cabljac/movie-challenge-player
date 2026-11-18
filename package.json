@@ -33,7 +33,12 @@
     "test": "jest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test",
+    "setup:signing": "bash scripts/setup-signing.sh",
+    "build:apk": "bash scripts/build-release.sh",
+    "emulator:tablet": "bash scripts/tablet-emulator.sh",
+    "e2e": "bash scripts/e2e.sh",
+    "verify": "bash scripts/verify.sh"
   },
   "private": true,
   "jest": {

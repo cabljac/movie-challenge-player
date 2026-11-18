@@ -1,0 +1,31 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: Five wrong PINs lock the prompt, even for the right PIN
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/open-pin.yaml
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          file: subflows/enter-pin.yaml
+          env:
+            PIN: '0000'
+      - assertVisible: Wrong PIN
+      - tapOn: (?i)ok
+- runFlow:
+    file: subflows/enter-pin.yaml
+    env:
+      PIN: '0000'
+- assertVisible: Too many wrong tries
+- assertVisible: Locked for 60 seconds.
+- tapOn: (?i)ok
+- runFlow:
+    file: subflows/enter-pin.yaml
+    env:
+      PIN: '1234'
+- assertVisible: Too many wrong tries
+- assertVisible: Try again in \d+ seconds.
+- tapOn: (?i)ok
+- assertNotVisible:
+    id: settings-screen

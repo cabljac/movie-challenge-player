@@ -1,0 +1,33 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: Import a clip for Cartoon, play it from "Under 12", see thanks, return home
+---
+# scripts/e2e.sh pushes mcp-test-clip.mp4 (3 s) to Download before the run.
+- launchApp:
+    clearState: true
+- runFlow: subflows/open-settings.yaml
+- scrollUntilVisible:
+    element:
+      id: video-cartoon-pick
+    centerElement: true
+- tapOn:
+    id: video-cartoon-pick
+- runFlow: subflows/pick-test-clip.yaml
+- extendedWaitUntil:
+    visible: 'File: mcp-test-clip.mp4'
+    timeout: 15000
+- runFlow: subflows/save-settings.yaml
+- tapOn:
+    id: group-g1
+- assertVisible:
+    id: player-screen
+- extendedWaitUntil:
+    visible:
+      id: thanks-screen
+    timeout: 20000
+- assertVisible: Thank you for watching
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 15000
+- assertNotVisible:
+    id: thanks-screen
