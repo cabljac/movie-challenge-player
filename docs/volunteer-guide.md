@@ -67,7 +67,7 @@ The "Unofficial app · not made or endorsed by We The Free" label always shows o
    - **Fire OS:** Settings → Security & Privacy → App Pinning.
    - **Android:** Settings → Security → App pinning.
 2. Open the app and pin it.
-3. People tap their age group. The film plays, then the thank-you screen shows, then the app goes back to the start.
+3. Tap the visitor's age group. The film plays, then the thank-you screen shows, then the app goes back to the start.
 
 During a film:
 
@@ -80,7 +80,7 @@ If a parent agrees that their 13 or 14 year old can watch the uncensored film, t
 
 ## Good to know
 
-- **Age is self-reported.** The app plays what people tap. Turn on "Volunteer PIN required" for any film that needs an adult's OK.
+- **Age is self-reported.** The app plays the film for the group that you tap. Turn on "Volunteer PIN required" for any film that needs an adult's OK.
 - **The Home and Recents buttons can't be blocked** by an app. Use App Pinning. If someone leaves the app, it goes back to the start screen.
 - **Wrong PINs:** 5 wrong tries lock the PIN prompt for 60 seconds. The app remembers wrong tries for 15 minutes, even if it is closed.
 - **Walk-aways:** a film left paused for 2 minutes, or one that never starts, goes back to the start screen.

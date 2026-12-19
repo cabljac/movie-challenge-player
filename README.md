@@ -1,6 +1,6 @@
 # Movie Challenge Player (Unofficial)
 
-An offline video player for Android and Fire tablets, made for running 3 Minute Movie Challenge stalls. People tap their age group, and the tablet plays the film you chose for that group.
+An offline video player for Android and Fire tablets, made for running 3 Minute Movie Challenge stalls. A volunteer taps each visitor's age group, and the tablet plays the film you chose for that group.
 
 > **Unofficial.** Volunteers made this app. We The Free did not make, endorse or support it. The app says so on every public screen.
 

@@ -45,7 +45,7 @@ export function Guide({
   const steps: Step[] = [
     {
       title: 'Volunteer guide',
-      body: 'This app plays films on this tablet with no internet. Activists can select videos. If you know the app, tap Skip.',
+      body: 'This app plays films on this tablet with no internet. A volunteer taps the age group for each visitor, and the app plays the film for that group. If you know the app, tap Skip.',
     },
     {
       title: 'Open settings',
