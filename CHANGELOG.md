@@ -2,6 +2,10 @@
 
 Versions match `expo.version` in `app.json`. Each release on GitHub has the signed APK and its SHA-256 checksum.
 
+## [Unreleased]
+
+- No film needs a volunteer PIN by default. Turn on **Volunteer PIN required** in settings for each film that needs it. Tablets that already have saved settings keep them.
+
 ## [1.0.0]
 
 First public release.

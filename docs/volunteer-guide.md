@@ -25,7 +25,7 @@ MP4 files (H.264 video, AAC audio) at 720p or 1080p work best.
 Each video has two switches:
 
 - **Graphic content:** show the "Before you watch" warning screen first.
-- **Volunteer PIN required:** a volunteer must enter a PIN before the film plays. This is on by default for **Uncensored**.
+- **Volunteer PIN required:** a volunteer must enter a PIN before the film plays. This is off by default for every film.
 
 Tap **+ Add video** for an extra film, for example for a special event.
 
@@ -33,11 +33,11 @@ Tap **+ Add video** for an extra film, for example for a special event.
 
 Each age group is a button on the home screen. Under **Age groups → video**, tap the film that each group plays.
 
-| Default group | Plays      | PIN needed |
-| ------------- | ---------- | ---------- |
-| Under 13      | Cartoon    | No         |
-| 13-14         | Censored   | No         |
-| 15+           | Uncensored | Yes        |
+| Default group | Plays      |
+| ------------- | ---------- |
+| Under 13      | Cartoon    |
+| 13-14         | Censored   |
+| 15+           | Uncensored |
 
 You can rename groups, add groups and remove groups.
 
@@ -68,11 +68,11 @@ During a film:
 
 ### Parental consent for 13 and 14 year olds
 
-If a parent agrees that their 13 or 14 year old can watch the uncensored film, tell the parent the topic of the film first. Then tap **15+** and approve the film with your PIN.
+If a parent agrees that their 13 or 14 year old can watch the uncensored film, tell the parent the topic of the film first. Then tap **15+**. If **Volunteer PIN required** is on for that film, approve it with your PIN.
 
 ## Good to know
 
-- **Age is self-reported.** The app plays what people tap. Keep "Volunteer PIN required" on for any film that needs an adult's OK.
+- **Age is self-reported.** The app plays what people tap. Turn on "Volunteer PIN required" for any film that needs an adult's OK.
 - **The Home and Recents buttons can't be blocked** by an app. Use App Pinning. If someone leaves the app, it goes back to the start screen.
 - **Wrong PINs:** 5 wrong tries lock the PIN prompt for 60 seconds. The app remembers wrong tries for 15 minutes, even if it is closed.
 - **Walk-aways:** a film left paused for 2 minutes, or one that never starts, goes back to the start screen.

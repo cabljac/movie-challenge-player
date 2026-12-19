@@ -41,7 +41,11 @@ describe('normalise', () => {
     expect(c.groups).toEqual(DEFAULT_CONFIG.groups);
   });
 
-  test('old videos without requirePin gate only the uncensored one', () => {
+  test('no default video needs a PIN', () => {
+    expect(DEFAULT_CONFIG.videos.map((v) => v.requirePin)).toEqual([false, false, false]);
+  });
+
+  test('old videos without requirePin need no PIN', () => {
     const c = normalise({
       videos: [
         { id: 'cartoon', name: 'A', file: null },
@@ -49,7 +53,14 @@ describe('normalise', () => {
         { id: 'x', name: 'C', file: null },
       ],
     });
-    expect(c.videos.map((v) => v.requirePin)).toEqual([false, true, false]);
+    expect(c.videos.map((v) => v.requirePin)).toEqual([false, false, false]);
+  });
+
+  test('keeps a saved requirePin of true', () => {
+    const c = normalise({
+      videos: [{ id: 'uncensored', name: 'B', file: null, requirePin: true }],
+    });
+    expect(c.videos[0].requirePin).toBe(true);
   });
 
   test('keeps an explicit requirePin and graphic value', () => {

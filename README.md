@@ -42,7 +42,7 @@ The [volunteer guide](docs/volunteer-guide.md) explains every setting and how to
 
 - Big age-group buttons on the home screen: **Under 13**, **13-14** and **15+** by default. You can rename them, add more and choose which film each one plays.
 - Videos are copied into the app, so they play with no Wi-Fi.
-- Any film can need a volunteer PIN before it plays. This is on by default for the uncensored film.
+- Any film can need a volunteer PIN before it plays. This is off by default.
 - An optional warning screen before graphic films, and a thank-you screen after.
 - The screen stays awake. The back button never leaves the app.
 - If a film is left paused, or never starts, the app goes back to the start screen.

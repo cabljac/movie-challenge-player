@@ -58,7 +58,7 @@ export const DEFAULT_CONFIG: Config = {
   videos: [
     { id: 'cartoon', name: 'Cartoon', graphic: false, requirePin: false, file: null },
     { id: 'censored', name: 'Censored', graphic: true, requirePin: false, file: null },
-    { id: 'uncensored', name: 'Uncensored', graphic: true, requirePin: true, file: null },
+    { id: 'uncensored', name: 'Uncensored', graphic: true, requirePin: false, file: null },
   ],
   groups: [
     { id: 'g1', label: 'Under 13', videoId: 'cartoon' },
@@ -103,8 +103,7 @@ export function normalise(saved: unknown): Config {
   c.videos = c.videos.map((v) => ({
     ...v,
     graphic: v.graphic ?? true,
-    // Configs saved before this setting existed: gate the uncensored film.
-    requirePin: v.requirePin ?? v.id === 'uncensored',
+    requirePin: v.requirePin ?? false,
   }));
   if (typeof c.pin !== 'string' || c.pin.length < 4) c.pin = DEFAULT_PIN;
   if (typeof c.approvePin !== 'string') c.approvePin = '';
