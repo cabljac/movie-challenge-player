@@ -4,24 +4,24 @@ Offline kiosk video player for Android tablets (generic Android and Amazon Fire 
 
 ## Stack
 
-- Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict). No Expo Router: `App.tsx` holds a small screen state machine (`home | confirm | play | thanks | settings`).
+- Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict). No Expo Router: `App.tsx` holds a small screen state machine (`guide | home | confirm | play | thanks | settings`).
 - `expo-video`, `expo-file-system` (object API: `File`, `Directory`, `Paths`), `expo-document-picker`, `expo-keep-awake`, AsyncStorage.
 - Expo APIs change every SDK. Check types in `node_modules/<pkg>/build/*.d.ts` or `https://docs.expo.dev/versions/v58.0.0/` before using one. Do not trust memory.
 
 ## Layout
 
-| Path                   | Contents                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `App.tsx`              | Root: config load/save, screen state, back/AppState handling, PIN routing      |
-| `src/config.ts`        | Types, defaults, `normalise`, `textOn`, `isHex`                                |
-| `src/storage.ts`       | Load/save config in AsyncStorage                                               |
-| `src/pinGuard.ts`      | `checkPin` and lockout state                                                   |
-| `src/files.ts`         | Import/remove/check files in app storage                                       |
-| `src/screens/*`        | `Home`, `Confirm`, `Player`, `Thanks`, `Settings`                              |
-| `src/components/*`     | `PinModal`, shared UI (`Btn`, `Field`, `Toggle`, `Section`, `UnofficialBadge`) |
-| `__tests__/`           | Jest tests, mirroring `src/` paths                                             |
-| `.maestro/`            | Maestro E2E flows run against the release APK on the tablet emulator           |
-| `scripts/`, `plugins/` | Build, signing, emulator and E2E scripts; Expo config plugins                  |
+| Path                   | Contents                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `App.tsx`              | Root: config load/save, screen state, back/AppState handling, PIN routing                     |
+| `src/config.ts`        | Types, defaults, `normalise`, `textOn`, `isHex`                                               |
+| `src/storage.ts`       | Load/save config in AsyncStorage                                                              |
+| `src/pinGuard.ts`      | `checkPin` and lockout state                                                                  |
+| `src/files.ts`         | Import/remove/check files in app storage                                                      |
+| `src/screens/*`        | `Guide`, `Home`, `Confirm`, `Player`, `Thanks`, `Settings`                                    |
+| `src/components/*`     | `PinModal`, shared UI (`Btn`, `Field`, `Toggle`, `Section`, `TitleButton`, `UnofficialBadge`) |
+| `__tests__/`           | Jest tests, mirroring `src/` paths                                                            |
+| `.maestro/`            | Maestro E2E flows run against the release APK on the tablet emulator                          |
+| `scripts/`, `plugins/` | Build, signing, emulator and E2E scripts; Expo config plugins                                 |
 
 ## Commands
 

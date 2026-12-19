@@ -4,6 +4,7 @@ name: Import a clip for Cartoon, play it from "Under 13", see thanks, return hom
 # scripts/e2e.sh pushes mcp-test-clip.mp4 (3 s) to Download before the run.
 - launchApp:
     clearState: true
+- runFlow: subflows/skip-guide.yaml
 - runFlow: subflows/open-settings.yaml
 - scrollUntilVisible:
     element:

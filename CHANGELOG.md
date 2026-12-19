@@ -5,6 +5,7 @@ Versions match `expo.version` in `app.json`. Each release on GitHub has the sign
 ## [Unreleased]
 
 - No film needs a volunteer PIN by default. Turn on **Volunteer PIN required** in settings for each film that needs it. Tablets that already have saved settings keep them.
+- A short volunteer guide shows each time the app starts. Skip it with **Skip** or the back button. It goes to the start screen after 60 seconds untouched. Turn it off in settings with **Show the guide when the app opens**.
 
 ## [1.0.0]
 

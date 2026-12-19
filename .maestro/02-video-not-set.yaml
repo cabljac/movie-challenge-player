@@ -3,6 +3,7 @@ name: A group with no video shows "Video not set"
 ---
 - launchApp:
     clearState: true
+- runFlow: subflows/skip-guide.yaml
 - extendedWaitUntil:
     visible:
       id: group-g1

@@ -3,6 +3,7 @@ name: Five wrong PINs lock the prompt, even for the right PIN
 ---
 - launchApp:
     clearState: true
+- runFlow: subflows/skip-guide.yaml
 - runFlow: subflows/open-pin.yaml
 - repeat:
     times: 4

@@ -2,6 +2,14 @@
 
 This guide is for people who set up a tablet and run a stall. To install the app, see the [README](../README.md#install).
 
+## Volunteer guide in the app
+
+Each time the app starts, it shows a short guide: how to open settings, the PIN, films and App Pinning. Tap **Skip** to go to the start screen. The back button also skips it. If nobody touches it for 60 seconds, it goes to the start screen by itself.
+
+Visitors can see the guide too, for example after the tablet restarts. The guide can't change anything. It names the PIN 1234 only while the PIN is still the default.
+
+To stop the guide, open settings and turn off **Show the guide when the app opens**.
+
 ## Open settings
 
 1. On the home screen, **hold the title for 2 seconds**. If you added a logo, you can hold the logo too.

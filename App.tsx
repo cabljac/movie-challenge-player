@@ -5,10 +5,11 @@ import { Alert, AppState, BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PinModal } from './src/components/PinModal';
-import type { Config, Group, Video } from './src/config';
+import { type Config, DEFAULT_PIN, type Group, type Video } from './src/config';
 import { fileExists } from './src/files';
 import { loadPinLock } from './src/pinGuard';
 import { Confirm } from './src/screens/Confirm';
+import { Guide } from './src/screens/Guide';
 import { Home } from './src/screens/Home';
 import { Player } from './src/screens/Player';
 import { Settings } from './src/screens/Settings';
@@ -17,10 +18,10 @@ import { loadConfig, saveConfig } from './src/storage';
 import { s } from './src/styles';
 import { ThemeContext } from './src/theme';
 
-type Screen = 'home' | 'confirm' | 'play' | 'thanks' | 'settings';
+type Screen = 'guide' | 'home' | 'confirm' | 'play' | 'thanks' | 'settings';
 
 /** Public flows that reset to home when the tablet leaves the app. */
-const PUBLIC_FLOW: Screen[] = ['confirm', 'play', 'thanks'];
+const PUBLIC_FLOW: Screen[] = ['guide', 'confirm', 'play', 'thanks'];
 
 /** Root: owns the config, the current screen and the PIN prompt. */
 export default function App() {
@@ -32,7 +33,10 @@ export default function App() {
   const [pinFor, setPinFor] = useState<'settings' | Video | null>(null);
 
   useEffect(() => {
-    void loadConfig().then(setConfig);
+    void loadConfig().then((c) => {
+      if (c.showGuide) setScreen('guide');
+      setConfig(c);
+    });
     void loadPinLock();
   }, []);
 
@@ -114,6 +118,15 @@ export default function App() {
       <ThemeContext.Provider value={{ accent: config.accent, background: config.background }}>
         <View style={[s.root, { backgroundColor: config.background }]}>
           <StatusBar hidden />
+
+          {screen === 'guide' && (
+            <Guide
+              title={config.title}
+              logo={config.logo}
+              defaultPin={config.pin === DEFAULT_PIN}
+              onDone={goHome}
+            />
+          )}
 
           {screen === 'home' && (
             <Home config={config} onChoose={choose} onSecret={() => setPinFor('settings')} />

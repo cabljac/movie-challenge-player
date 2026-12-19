@@ -1,0 +1,61 @@
+appId: dev.jacobcable.moviechallengeplayer
+name: The guide opens on every start, can be followed or skipped, and can be turned off
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: guide-screen
+    timeout: 15000
+- assertVisible: Step 1 of 5
+- assertVisible: Unofficial app · not made or endorsed by We The Free
+- tapOn:
+    id: guide-next
+- longPressOn:
+    id: guide-practice
+- assertVisible: 'That.s it! On the start screen, this opens settings.'
+- tapOn:
+    id: guide-next
+- assertVisible: .*The settings PIN is 1234.*
+- tapOn:
+    id: guide-next
+- tapOn:
+    id: guide-next
+- assertVisible: Step 5 of 5
+- tapOn:
+    id: guide-done
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 5000
+
+# Back on the guide goes to the start screen.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: guide-screen
+    timeout: 15000
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 5000
+
+# Turned off in settings, the app opens on the start screen.
+- runFlow: subflows/open-settings.yaml
+- scrollUntilVisible:
+    element:
+      id: settings-show-guide
+    centerElement: true
+- tapOn:
+    id: settings-show-guide
+- runFlow: subflows/save-settings.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 15000
+- assertNotVisible:
+    id: guide-screen

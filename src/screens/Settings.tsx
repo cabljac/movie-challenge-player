@@ -404,6 +404,15 @@ export function Settings({
           />
         </Section>
 
+        <Section title="Guide">
+          <Toggle
+            testID="settings-show-guide"
+            label="Show the guide when the app opens"
+            value={c.showGuide}
+            onChange={(x) => update({ showGuide: x })}
+          />
+        </Section>
+
         <Section title="Security">
           <Field
             testID="settings-pin"

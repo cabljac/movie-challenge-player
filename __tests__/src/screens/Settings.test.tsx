@@ -316,6 +316,17 @@ describe('Save & close validation', () => {
     });
   });
 
+  test('the guide switch is saved', async () => {
+    await renderSettings();
+    await fireEvent(
+      screen.getByLabelText('Show the guide when the app opens'),
+      'valueChange',
+      false,
+    );
+    await press('settings-save');
+    expect(lastSaved().showGuide).toBe(false);
+  });
+
   test('happy path saves the draft, then closes', async () => {
     await renderSettings();
     await type('Title', 'Event day');

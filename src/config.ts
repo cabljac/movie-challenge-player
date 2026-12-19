@@ -27,6 +27,8 @@ export type Config = {
   confirmGraphic: boolean;
   /** Thank-you screen duration; 0 skips it. */
   thanksSeconds: number;
+  /** Show the volunteer guide each time the app starts. */
+  showGuide: boolean;
   accent: string;
   background: string;
   logo: StoredFile | null;
@@ -43,6 +45,9 @@ export const UNOFFICIAL_TEXT = 'Unofficial app · not made or endorsed by We The
 /** Paused this long, the player returns to the start screen. */
 export const PAUSE_LIMIT_MS = 2 * 60 * 1000;
 
+/** Left untouched this long, the guide returns to the start screen. */
+export const GUIDE_IDLE_MS = 60 * 1000;
+
 /** Config used on first launch and to fill gaps in saved configs. */
 export const DEFAULT_CONFIG: Config = {
   title: '3 Minute Movie Challenge',
@@ -52,6 +57,7 @@ export const DEFAULT_CONFIG: Config = {
   allowSeek: false,
   confirmGraphic: true,
   thanksSeconds: 10,
+  showGuide: true,
   accent: '#e8a33d',
   background: '#14213d',
   logo: null,
@@ -107,6 +113,7 @@ export function normalise(saved: unknown): Config {
   }));
   if (typeof c.pin !== 'string' || c.pin.length < 4) c.pin = DEFAULT_PIN;
   if (typeof c.approvePin !== 'string') c.approvePin = '';
+  if (typeof c.showGuide !== 'boolean') c.showGuide = true;
   if (!isHex(c.accent)) c.accent = DEFAULT_CONFIG.accent;
   if (!isHex(c.background)) c.background = DEFAULT_CONFIG.background;
   return c;

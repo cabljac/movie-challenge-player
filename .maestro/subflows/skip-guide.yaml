@@ -1,0 +1,8 @@
+appId: dev.jacobcable.moviechallengeplayer
+---
+- extendedWaitUntil:
+    visible:
+      id: guide-skip
+    timeout: 15000
+- tapOn:
+    id: guide-skip

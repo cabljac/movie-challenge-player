@@ -105,4 +105,14 @@ describe('normalise', () => {
     expect(c.videos).toEqual(DEFAULT_CONFIG.videos);
     expect(c.groups).toEqual(DEFAULT_CONFIG.groups);
   });
+
+  test('shows the guide by default, also for configs saved before the setting', () => {
+    expect(DEFAULT_CONFIG.showGuide).toBe(true);
+    expect(normalise({ title: 'Saved' }).showGuide).toBe(true);
+    expect(normalise({ showGuide: 'no' }).showGuide).toBe(true);
+  });
+
+  test('keeps a saved showGuide of false', () => {
+    expect(normalise({ showGuide: false }).showGuide).toBe(false);
+  });
 });

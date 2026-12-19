@@ -3,6 +3,7 @@ name: Holding the title and entering the PIN opens settings; Save & close return
 ---
 - launchApp:
     clearState: true
+- runFlow: subflows/skip-guide.yaml
 - runFlow: subflows/open-settings.yaml
 - assertVisible: Volunteer settings
 - runFlow: subflows/save-settings.yaml

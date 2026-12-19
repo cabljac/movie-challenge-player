@@ -31,10 +31,11 @@ To update, install the newer APK over the old one. Your videos and settings stay
 
 ## Quick start
 
-1. Open the app. **Hold the title for 2 seconds**, then enter the PIN **1234**.
-2. Change the PIN (under **Security**).
-3. Under **Videos**, tap **Choose file** for each film.
-4. Tap **Save & close**.
+1. Open the app. A short guide shows how to use it. Tap **Skip** or go through it.
+2. **Hold the title for 2 seconds**, then enter the PIN **1234**.
+3. Change the PIN (under **Security**).
+4. Under **Videos**, tap **Choose file** for each film.
+5. Tap **Save & close**.
 
 The [volunteer guide](docs/volunteer-guide.md) explains every setting and how to run a stall.
 

@@ -3,6 +3,7 @@ name: Home shows title, age groups and the Unofficial badge
 ---
 - launchApp:
     clearState: true
+- runFlow: subflows/skip-guide.yaml
 - extendedWaitUntil:
     visible:
       id: home-title
